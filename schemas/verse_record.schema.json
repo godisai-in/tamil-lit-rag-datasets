@@ -1,0 +1,115 @@
+{
+  "additionalProperties": false,
+  "description": "Canonical record for a Tamil literary verse (or individual line).",
+  "properties": {
+    "id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Stable unique identifier for the record, e.g. 'aathichoodi:1' or 'thirukkural:1:1'. Auto-generated if omitted.",
+      "title": "Id"
+    },
+    "work": {
+      "description": "Name of the literary work (e.g. 'Aathichoodi', 'Thirukkural').",
+      "minLength": 1,
+      "title": "Work",
+      "type": "string"
+    },
+    "section": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Section, chapter, or hierarchy path within the work (e.g. 'uyir varukkam' or 'அறத்துப்பால் / பாயிரவியல் / கடவுள் வாழ்த்து').",
+      "title": "Section"
+    },
+    "verse": {
+      "description": "1-indexed verse number within the work.",
+      "minimum": 1,
+      "title": "Verse",
+      "type": "integer"
+    },
+    "line": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional 1-indexed line number when the record represents a single line of a multi-line verse. Leave null for full verse records.",
+      "title": "Line"
+    },
+    "lines": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Ordered individual lines of the verse. Auto-populated from 'text' if omitted.",
+      "title": "Lines"
+    },
+    "text": {
+      "description": "NFC-normalised Tamil literary text of the verse (or line).",
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+    },
+    "commentary": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional plain-Tamil or scholarly commentary / explanation.",
+      "title": "Commentary"
+    },
+    "source": {
+      "description": "Source URL or citation where the text was obtained.",
+      "minLength": 1,
+      "title": "Source",
+      "type": "string"
+    },
+    "licence": {
+      "description": "Reuse licence for the text and its source transcription.",
+      "minLength": 1,
+      "title": "Licence",
+      "type": "string"
+    }
+  },
+  "required": [
+    "work",
+    "verse",
+    "text",
+    "source",
+    "licence"
+  ],
+  "title": "VerseRecord",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
