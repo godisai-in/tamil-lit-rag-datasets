@@ -1,0 +1,15 @@
+{"id": "q01", "query": "அறம் செய்வதைப் பற்றி ஆத்திசூடி என்ன சொல்கிறது?", "relevant_ids": ["aathichoodi:1"], "work": "Aathichoodi", "query_type": "modern_tamil"}
+{"id": "q02", "query": "சினம் ஆறுவது பற்றிய அறிவுரை எது?", "relevant_ids": ["aathichoodi:2"], "work": "Aathichoodi", "query_type": "literal"}
+{"id": "q03", "query": "இயல்வது கரவேல்", "relevant_ids": ["aathichoodi:3"], "work": "Aathichoodi", "query_type": "literal"}
+{"id": "q04", "query": "கொடுப்பதைத் தடுக்கக் கூடாது ஈவது விலக்கேல்", "relevant_ids": ["aathichoodi:4"], "work": "Aathichoodi", "query_type": "modern_tamil"}
+{"id": "q05", "query": "உடையது விளம்பேல் எந்தப் பாடல்?", "relevant_ids": ["aathichoodi:5"], "work": "Aathichoodi", "query_type": "literal"}
+{"id": "q06", "query": "கடிவது மற உயிர்மெய் வருக்கம்", "relevant_ids": ["aathichoodi:14"], "work": "Aathichoodi", "query_type": "thematic"}
+{"id": "q07", "query": "விரதம் காப்பது பற்றிய ஆத்திசூடி வரி", "relevant_ids": ["aathichoodi:15"], "work": "Aathichoodi", "query_type": "modern_tamil"}
+{"id": "q08", "query": "கிழமைப் பட வாழ்", "relevant_ids": ["aathichoodi:16"], "work": "Aathichoodi", "query_type": "literal"}
+{"id": "q09", "query": "எழுத்துக்களுக்கு அகரம் அடிப்படை போல உலகத்திற்கு கடவுள் அடிப்படை என்று கூறும் குறள்", "relevant_ids": ["thirukkural:1"], "work": "Thirukkural", "query_type": "modern_tamil"}
+{"id": "q10", "query": "கற்றதனால் ஆய பயன் வாலறிவன் நற்றாள்", "relevant_ids": ["thirukkural:2"], "work": "Thirukkural", "query_type": "literal"}
+{"id": "q11", "query": "வான்சிறப்பு அமிழ்தம் உலகம் வழங்கி", "relevant_ids": ["thirukkural:11"], "work": "Thirukkural", "query_type": "thematic"}
+{"id": "q12", "query": "உணவு தரும் மழை பற்றி துப்பார்க்கு குறள்", "relevant_ids": ["thirukkural:12"], "work": "Thirukkural", "query_type": "modern_tamil"}
+{"id": "q13", "query": "அறுசுவை உண்டி கூழெனின் செல்வம் நிலையாமை", "relevant_ids": ["naladiyar:1"], "work": "Naladiyar", "query_type": "literal"}
+{"id": "q14", "query": "செல்வம் யாரிடமும் நிலைக்காது சகடக்கால் போல வரும்", "relevant_ids": ["naladiyar:2"], "work": "Naladiyar", "query_type": "modern_tamil"}
+{"id": "q15", "query": "நரைவரும் இளமை நிலையாமை கோலூன்றி", "relevant_ids": ["naladiyar:11"], "work": "Naladiyar", "query_type": "thematic"}

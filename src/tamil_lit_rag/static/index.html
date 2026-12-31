@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tamil Literature RAG Datasets — Test Screen</title>
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --card: #ffffff;
+      --border: #dfe4ec;
+      --text: #1c2430;
+      --muted: #5a6678;
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --accent-bg: #eef4ff;
+      --success: #0e8a16;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans Tamil", "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.92rem; }
+    main {
+      max-width: 1040px;
+      margin: 1.5rem auto;
+      padding: 0 1rem 3rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+    .card h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      color: var(--muted);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font: inherit;
+      background: #fff;
+    }
+    textarea { min-height: 160px; resize: vertical; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+      align-items: center;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 0.55rem 0.95rem;
+      border-radius: 6px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    .status.ok { color: var(--success); font-weight: 600; }
+    .verse-list {
+      display: grid;
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .verse-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      background: #fcfdff;
+    }
+    .verse-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .badge {
+      background: var(--accent-bg);
+      color: var(--primary);
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .verse-text { white-space: pre-line; font-size: 1rem; margin: 0; }
+    .commentary { margin: 0.4rem 0 0; font-size: 0.88rem; color: var(--muted); }
+    .query-row {
+      display: grid;
+      grid-template-columns: 1fr 140px auto;
+      gap: 0.6rem;
+    }
+    @media (max-width: 640px) {
+      .query-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tamil Literature RAG Datasets</h1>
+    <p>Paste a Tamil literary text, inspect its verses, build a BM25 + vector dataset, ask questions, and export JSONL.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>
+        <span>1. Paste Tamil Literary Text</span>
+        <span>
+          <button type="button" id="load-aathichoodi">Load Aathichoodi Sample</button>
+          <button type="button" id="load-thirukkural">Load Thirukkural Sample</button>
+        </span>
+      </h2>
+
+      <div class="grid-3">
+        <div>
+          <label for="work">Work Name</label>
+          <input id="work" type="text" value="Aathichoodi" />
+        </div>
+        <div>
+          <label for="mode">Chunking Mode</label>
+          <select id="mode">
+            <option value="auto" selected>Auto-detect</option>
+            <option value="single_line">Single-line verses</option>
+            <option value="stanza">Blank-line stanzas</option>
+            <option value="fixed_lines">Fixed lines per verse</option>
+          </select>
+        </div>
+        <div>
+          <label for="licence">Reuse Licence</label>
+          <input id="licence" type="text" value="Public Domain (text); CC BY-SA 4.0 (Tamil Wikisource)" />
+        </div>
+      </div>
+
+      <div style="margin-bottom: 0.75rem;">
+        <label for="source">Source URL / Citation</label>
+        <input id="source" type="text" value="https://ta.wikisource.org/wiki/%E0%AE%86%E0%AE%A4%E0%AF%8D%E0%AE%A4%E0%AE%BF%E0%AE%9A%E0%AF%82%E0%AE%9F%E0%AE%BF" />
+      </div>
+
+      <label for="raw-text">Tamil Text</label>
+      <textarea id="raw-text" placeholder="Paste Tamil verses with optional # Section headings..."></textarea>
+
+      <div class="actions">
+        <button type="button" id="btn-preview">Preview Verses</button>
+        <button type="button" class="primary" id="btn-build">Build &amp; Index Dataset</button>
+        <button type="button" id="btn-export" disabled>Export Verses JSONL</button>
+        <button type="button" id="btn-export-triples" disabled>Export Triples JSONL</button>
+        <span class="status" id="build-status">No dataset built yet.</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span>2. Parsed Verses Preview</span>
+        <span class="status" id="preview-count">0 verses</span>
+      </h2>
+      <div class="verse-list" id="preview-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Ask a Question</h2>
+      <div class="query-row">
+        <input id="query-input" type="text" placeholder="Ask in Tamil (e.g. சினம் ஆறுவது or உலகம் கடவுள்)..." />
+        <select id="search-mode">
+          <option value="hybrid" selected>Hybrid (RRF)</option>
+          <option value="bm25">BM25 only</option>
+          <option value="vector">Vector only</option>
+        </select>
+        <button type="button" class="primary" id="btn-search" disabled>Search</button>
+      </div>
+      <div class="verse-list" id="search-results"></div>
+    </section>
+  </main>
+
+  <script>
+    let currentDatasetId = null;
+
+    const SAMPLES = {
+      aathichoodi: {
+        work: "Aathichoodi",
+        source: "https://ta.wikisource.org/wiki/%E0%AE%86%E0%AE%A4%E0%AF%8D%E0%AE%A4%E0%AE%BF%E0%AE%9A%E0%AF%82%E0%AE%9F%E0%AE%BF",
+        text: "# உயிர் வருக்கம்\n1. அறம் செய விரும்பு\n2. ஆறுவது சினம்\n3. இயல்வது கரவேல்\n4. ஈவது விலக்கேல்\n5. உடையது விளம்பேல்\n\n# உயிர்மெய் வருக்கம்\n14. கடிவது மற\n15. காப்பது விரதம்"
+      },
+      thirukkural: {
+        work: "Thirukkural",
+        source: "https://ta.wikisource.org/wiki/%E0%AE%A4%E0%AE%BF%E0%AE%B0%E0%AF%81%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AF%81%E0%AE%B1%E0%AE%B3%E0%AF%8D,_%E0%AE%AE%E0%AF%82%E0%AE%B2%E0%AE%AE%E0%AF%8D",
+        text: "# அறத்துப்பால்\n## பாயிரவியல்\n### கடவுள் வாழ்த்து\n\n1. அகர முதல எழுத்தெல்லாம் ஆதி\nபகவன் முதற்றே உலகு.\nஉரை: எழுத்துக்கள் எல்லாம் அகரத்தை அடிப்படையாகக் கொண்டிருக்கின்றன; அதுபோல உலகம் கடவுளை அடிப்படையாகக் கொண்டிருக்கிறது.\n\n2. கற்றதனால் ஆய பயனென்கொல் வாலறிவன்\nநற்றாள் தொழாஅர் எனின்."
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function getPayload() {
+      return {
+        work: document.getElementById("work").value.trim(),
+        source: document.getElementById("source").value.trim(),
+        licence: document.getElementById("licence").value.trim(),
+        mode: document.getElementById("mode").value,
+        text: document.getElementById("raw-text").value
+      };
+    }
+
+    function renderPreview(records) {
+      document.getElementById("preview-count").textContent = `${records.length} verse(s)`;
+      const container = document.getElementById("preview-list");
+      container.innerHTML = records.map(rec => `
+        <div class="verse-item">
+          <div class="verse-meta">
+            <span class="badge">${escapeHtml(rec.work)} #${rec.verse}</span>
+            <span>${escapeHtml(rec.section || "No section")}</span>
+            <span>ID: ${escapeHtml(rec.id)}</span>
+          </div>
+          <p class="verse-text">${escapeHtml(rec.text)}</p>
+          ${rec.commentary ? `<p class="commentary"><strong>உரை:</strong> ${escapeHtml(rec.commentary)}</p>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function renderResults(results) {
+      const container = document.getElementById("search-results");
+      if (!results.length) {
+        container.innerHTML = `<p class="status">No matching verses found.</p>`;
+        return;
+      }
+      container.innerHTML = results.map(hit => `
+        <div class="verse-item">
+          <div class="verse-meta">
+            <span class="badge">#${hit.rank} · score ${hit.score.toFixed(4)}</span>
+            <span>${escapeHtml(hit.record.work)} #${hit.record.verse}</span>
+            <span>${escapeHtml(hit.record.section || "No section")}</span>
+          </div>
+          <p class="verse-text">${escapeHtml(hit.record.text)}</p>
+          ${hit.record.commentary ? `<p class="commentary"><strong>உரை:</strong> ${escapeHtml(hit.record.commentary)}</p>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function loadSample(key) {
+      const s = SAMPLES[key];
+      document.getElementById("work").value = s.work;
+      document.getElementById("source").value = s.source;
+      document.getElementById("raw-text").value = s.text;
+    }
+
+    document.getElementById("load-aathichoodi").onclick = () => loadSample("aathichoodi");
+    document.getElementById("load-thirukkural").onclick = () => loadSample("thirukkural");
+
+    document.getElementById("btn-preview").onclick = async () => {
+      const res = await fetch("/api/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(getPayload())
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.detail || "Preview failed");
+        return;
+      }
+      renderPreview(data.records);
+    };
+
+    document.getElementById("btn-build").onclick = async () => {
+      const res = await fetch("/api/datasets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(getPayload())
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.detail || "Build failed");
+        return;
+      }
+      currentDatasetId = data.dataset_id;
+      renderPreview(data.records);
+      const status = document.getElementById("build-status");
+      status.textContent = `Built dataset ${data.dataset_id} (${data.count} verse(s))`;
+      status.className = "status ok";
+      document.getElementById("btn-search").disabled = false;
+      document.getElementById("btn-export").disabled = false;
+      document.getElementById("btn-export-triples").disabled = false;
+      document.getElementById("query-input").value = "";
+      document.getElementById("search-results").innerHTML = "";
+    };
+
+    document.getElementById("btn-export").onclick = () => {
+      if (currentDatasetId) {
+        window.location.href = `/api/datasets/${currentDatasetId}/export`;
+      }
+    };
+
+    document.getElementById("btn-export-triples").onclick = () => {
+      if (currentDatasetId) {
+        window.location.href = `/api/datasets/${currentDatasetId}/export-triples`;
+      }
+    };
+
+    document.getElementById("btn-search").onclick = async () => {
+      if (!currentDatasetId) return;
+      const query = document.getElementById("query-input").value.trim();
+      if (!query) return;
+      const mode = document.getElementById("search-mode").value;
+      const res = await fetch(`/api/datasets/${currentDatasetId}/query`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query, top_k: 5, mode })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.detail || "Search failed");
+        return;
+      }
+      renderResults(data.results);
+    };
+
+    loadSample("aathichoodi");
+  </script>
+</body>
+</html>

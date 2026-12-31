@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "works": [
+    {
+      "id": "aathichoodi",
+      "work": "Aathichoodi",
+      "work_ta": "ஆத்திசூடி",
+      "author": "Avvaiyar",
+      "author_ta": "ஔவையார்",
+      "language": "ta",
+      "verse_unit": "single_line",
+      "lines_per_verse": 1,
+      "hierarchy": ["section", "verse"],
+      "expected_verse_count": 109,
+      "source_name": "Tamil Wikisource",
+      "source_url": "https://ta.wikisource.org/wiki/%E0%AE%86%E0%AE%A4%E0%AF%8D%E0%AE%A4%E0%AE%BF%E0%AE%9A%E0%AF%82%E0%AE%9F%E0%AE%BF",
+      "wikisource_page_id": 51,
+      "original_text_status": "Public Domain",
+      "source_licence": "CC BY-SA 4.0",
+      "licence": "Public Domain (text); CC BY-SA 4.0 (Tamil Wikisource)",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "id": "thirukkural",
+      "work": "Thirukkural",
+      "work_ta": "திருக்குறள்",
+      "author": "Thiruvalluvar",
+      "author_ta": "திருவள்ளுவர்",
+      "language": "ta",
+      "verse_unit": "couplet",
+      "lines_per_verse": 2,
+      "hierarchy": ["paal", "iyal", "athikaaram", "verse"],
+      "expected_verse_count": 1330,
+      "source_name": "Tamil Wikisource",
+      "source_url": "https://ta.wikisource.org/wiki/%E0%AE%A4%E0%AE%BF%E0%AE%B0%E0%AF%81%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AF%81%E0%AE%B1%E0%AE%B3%E0%AF%8D,_%E0%AE%AE%E0%AF%82%E0%AE%B2%E0%AE%AE%E0%AF%8D",
+      "wikisource_page_id": 52,
+      "original_text_status": "Public Domain",
+      "source_licence": "CC BY-SA 4.0",
+      "licence": "Public Domain (text); CC BY-SA 4.0 (Tamil Wikisource)",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "id": "naladiyar",
+      "work": "Naladiyar",
+      "work_ta": "நாலடியார்",
+      "author": "Samana Munivargal",
+      "author_ta": "சமண முனிவர்கள்",
+      "language": "ta",
+      "verse_unit": "quatrain",
+      "lines_per_verse": 4,
+      "hierarchy": ["paal", "iyal", "athikaaram", "verse"],
+      "expected_verse_count": 400,
+      "source_name": "Tamil Wikisource",
+      "source_url": "https://ta.wikisource.org/wiki/%E0%AE%A8%E0%AE%BE%E0%AE%B2%E0%AE%9F%E0%AE%BF%E0%AE%AF%E0%AE%BE%E0%AE%B0%E0%AF%8D",
+      "wikisource_page_id": 847,
+      "original_text_status": "Public Domain",
+      "source_licence": "CC BY-SA 4.0",
+      "licence": "Public Domain (text); CC BY-SA 4.0 (Tamil Wikisource)",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ]
+}
