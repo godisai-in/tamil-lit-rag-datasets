@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tamil Literature RAG Dataset Generator</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --ink: #182033;
+      --muted: #5a657d;
+      --line: #e2e6f0;
+      --accent: #0f62fe;
+      --accent-dark: #0043ce;
+      --ok: #0e7c4c;
+      --ok-bg: #e7f6ef;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --tag-bg: #edf2ff;
+      --tag-ink: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans Tamil", "Nirmala UI", "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(120deg, #0f172a, #1e3a8a);
+      color: #fff;
+      padding: 20px 28px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    header h1 { margin: 0 0 4px; font-size: 1.35rem; font-weight: 700; }
+    header p { margin: 0; font-size: 0.9rem; color: #cbd5e1; }
+    main {
+      max-width: 1120px;
+      margin: 22px auto 48px;
+      padding: 0 18px;
+      display: grid;
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card h3 {
+      margin: 18px 0 8px;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    .step-badge {
+      display: inline-flex;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .toolbar-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 720px) {
+      .grid-3, .toolbar-2 { grid-template-columns: 1fr; }
+    }
+    .panel {
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .panel-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="file"], select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--ink);
+      background: #fff;
+    }
+    input[type="file"] {
+      padding: 6px 8px;
+      font-size: 0.84rem;
+    }
+    textarea {
+      min-height: 190px;
+      resize: vertical;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+    }
+    button, a.btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-secondary { background: #eef2f7; color: var(--ink); border: 1px solid var(--line); }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-success { background: var(--ok); color: #fff; }
+    .status {
+      font-size: 0.85rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .status.ok { background: var(--ok-bg); color: var(--ok); }
+    .status.err { background: var(--err-bg); color: var(--err); }
+    .chunk-list {
+      max-height: 280px;
+      overflow-y: auto;
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .chunk-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fafbfe;
+    }
+    .meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      background: var(--tag-bg);
+      color: var(--tag-ink);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 0.78rem; }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 0.78rem; }
+    .pill-miss { background: var(--err-bg); color: var(--err); padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 0.78rem; }
+    .verse-text { font-size: 1rem; font-weight: 600; white-space: pre-line; }
+    .comm-text { font-size: 0.86rem; color: var(--muted); margin-top: 4px; }
+    .search-bar {
+      display: grid;
+      grid-template-columns: 1fr 160px auto;
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .search-bar { grid-template-columns: 1fr; }
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 0.86rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; }
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 720px) {
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fafbfe;
+    }
+    .stat-box .num { font-size: 1.25rem; font-weight: 700; color: var(--accent-dark); }
+    .stat-box .lbl { font-size: 0.78rem; color: var(--muted); }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; font-weight: 600; font-size: 0.88rem; color: var(--accent-dark); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tamil Literature RAG Dataset Generator</h1>
+    <p>Structure-aware verse chunking · Hard-negative training triples · Hybrid BM25 + Vector (RRF) · Hand-written Tamil/English benchmark</p>
+  </header>
+
+  <main>
+    <!-- Step 1 -->
+    <section class="card">
+      <h2><span class="step-badge">1</span> Load a Sample, Upload a File, or Paste Tamil Literature</h2>
+
+      <div class="toolbar-2">
+        <div class="panel">
+          <label for="sampleSelect">Built-in Public-Domain Sample Works</label>
+          <div class="panel-row">
+            <select id="sampleSelect">
+              <option value="aathichoodi">Aathichoodi (Avvaiyar)</option>
+              <option value="thirukkural">Thirukkural (Thiruvalluvar)</option>
+              <option value="naladiyar">Naladiyar (Samana Munivargal)</option>
+            </select>
+            <button class="btn-secondary" id="btnSample" type="button">Load Sample</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <label for="fileUpload">Upload a UTF-8 .txt or .md File (max 5 MB)</label>
+          <div class="panel-row">
+            <input id="fileUpload" type="file" accept=".txt,.md,text/plain,text/markdown" />
+            <button class="btn-secondary" id="btnUpload" type="button">Upload</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label for="work">Work Name</label>
+          <input id="work" type="text" value="Aathichoodi" />
+        </div>
+        <div>
+          <label for="source">Source</label>
+          <input id="source" type="text" value="Avvaiyar (Public Domain sample)" />
+        </div>
+        <div>
+          <label for="licence">Licence</label>
+          <input id="licence" type="text" value="Public Domain" />
+        </div>
+      </div>
+
+      <label for="rawText">Literature Text (supports # section headers, numbered verses, blank-line couplets/stanzas, பொருள்: commentary)</label>
+      <textarea id="rawText" placeholder="Choose a sample above, upload a .txt/.md file, or paste your Tamil literary text here..."></textarea>
+      <div class="btn-row">
+        <button class="btn-secondary" id="btnPreview" type="button">Preview Chunks</button>
+        <button class="btn-primary" id="btnBuild" type="button">Build Dataset &amp; Index</button>
+      </div>
+      <div id="buildStatus" class="status hidden"></div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="card hidden" id="previewSection">
+      <h2><span class="step-badge">2</span> Review Normalized Verses (<span id="chunkCount">0</span>)</h2>
+      <div class="chunk-list" id="chunkList"></div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="card hidden" id="searchSection">
+      <h2><span class="step-badge">3</span> Test Retrieval Quality (RAG Sandbox)</h2>
+      <div class="search-bar">
+        <input id="queryInput" type="text" placeholder="Ask in Tamil, e.g. கல்வி சிறந்த செல்வம் / கோபத்தைத் தணிப்பது" />
+        <select id="searchMode">
+          <option value="hybrid">Hybrid (RRF)</option>
+          <option value="bm25">BM25 Only</option>
+          <option value="vector">Vector Only</option>
+        </select>
+        <button class="btn-primary" id="btnSearch" type="button">Search</button>
+      </div>
+      <div class="chunk-list" id="searchResults"></div>
+    </section>
+
+    <!-- Step 4 -->
+    <section class="card hidden" id="evalSection">
+      <h2><span class="step-badge">4</span> Dataset Summary, Metrics &amp; Export</h2>
+      <div class="stats-strip" id="statsStrip"></div>
+
+      <div id="manualEvalBlock" class="hidden">
+        <h3>Hand-Written Benchmark (Realistic Modern Tamil / Tanglish / English)</h3>
+        <p class="hint">Tests paraphrased everyday questions from <code>data/eval/manual_queries.jsonl</code>—this is your honest score for comparing BM25, Vector, and Hybrid RRF.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Mode</th>
+              <th>Queries</th>
+              <th>Recall@1</th>
+              <th>Recall@3</th>
+              <th>Recall@5</th>
+              <th>Recall@10</th>
+              <th>MRR</th>
+            </tr>
+          </thead>
+          <tbody id="manualEvalTableBody"></tbody>
+        </table>
+
+        <details>
+          <summary>View query-by-query pass/miss breakdown</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Style</th>
+                <th>Query</th>
+                <th>Expected</th>
+                <th>BM25 Rank</th>
+                <th>Vec Rank</th>
+                <th>Hybrid Rank</th>
+              </tr>
+            </thead>
+            <tbody id="manualOutcomesBody"></tbody>
+          </table>
+        </details>
+      </div>
+
+      <h3>Auto-Generated Smoke Test (Template Queries)</h3>
+      <p class="hint">Uses wording derived from each verse's commentary—useful only as a quick sanity check.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Mode</th>
+            <th>Queries</th>
+            <th>Recall@1</th>
+            <th>Recall@3</th>
+            <th>Recall@5</th>
+            <th>Recall@10</th>
+            <th>MRR</th>
+          </tr>
+        </thead>
+        <tbody id="evalTableBody"></tbody>
+      </table>
+
+      <div class="btn-row">
+        <a class="btn btn-success" href="/api/export/verses" download="verses.jsonl">Download verses.jsonl</a>
+        <a class="btn btn-secondary" href="/api/export/triples" download="training_triples.jsonl">Download training_triples.jsonl</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function showStatus(msg, type = "") {
+      const el = $("buildStatus");
+      el.textContent = msg;
+      el.className = "status " + type;
+    }
+
+    function renderMetricsRows(tbodyId, modesObj) {
+      const tbody = $(tbodyId);
+      tbody.innerHTML = "";
+      for (const mode of ["bm25", "vector", "hybrid"]) {
+        const m = modesObj[mode];
+        if (!m) continue;
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${mode.toUpperCase()}</strong></td>
+            <td>${m.num_queries}</td>
+            <td>${(m.recall_at_1 * 100).toFixed(1)}%</td>
+            <td>${(m.recall_at_3 * 100).toFixed(1)}%</td>
+            <td>${(m.recall_at_5 * 100).toFixed(1)}%</td>
+            <td>${(m.recall_at_10 * 100).toFixed(1)}%</td>
+            <td><strong>${m.mrr.toFixed(4)}</strong></td>
+          </tr>
+        `;
+      }
+    }
+
+    function rankBadge(rank) {
+      if (rank === 1) return `<span class="pill-ok">#1</span>`;
+      if (rank && rank <= 3) return `<span class="pill-warn">#${rank}</span>`;
+      if (rank) return `<span class="pill-warn">#${rank}</span>`;
+      return `<span class="pill-miss">&gt;10 / Miss</span>`;
+    }
+
+    function renderChunks(records) {
+      $("previewSection").classList.remove("hidden");
+      const PREVIEW_LIMIT = 50;
+      $("chunkCount").textContent =
+        records.length > PREVIEW_LIMIT
+          ? `${records.length} (showing first ${PREVIEW_LIMIT})`
+          : records.length;
+      const list = $("chunkList");
+      list.innerHTML = "";
+      const slice = records.slice(0, PREVIEW_LIMIT);
+      for (const r of slice) {
+        const div = document.createElement("div");
+        div.className = "chunk-item";
+        div.innerHTML = `
+          <div class="meta">
+            <span class="tag">${r.work}</span>
+            <span class="tag">${r.section}</span>
+            <span class="tag">Verse #${r.verse}</span>
+          </div>
+          <div class="verse-text">${r.text}</div>
+          ${r.commentary ? `<div class="comm-text">பொருள்: ${r.commentary}</div>` : ""}
+        `;
+        list.appendChild(div);
+      }
+      if (records.length > PREVIEW_LIMIT) {
+        const note = document.createElement("div");
+        note.className = "status";
+        note.textContent = `Showing first ${PREVIEW_LIMIT} of ${records.length} verses to keep the page fast. All ${records.length} verses are indexed and exported in verses.jsonl.`;
+        list.appendChild(note);
+      }
+    }
+
+    async function loadSelectedSample() {
+      const sampleId = $("sampleSelect").value;
+      const res = await fetch(`/api/sample/${encodeURIComponent(sampleId)}`);
+      if (!res.ok) {
+        const err = await res.json();
+        return showStatus(err.detail || "Could not load sample.", "err");
+      }
+      const data = await res.json();
+      $("work").value = data.work;
+      $("source").value = data.source;
+      $("licence").value = data.licence;
+      $("rawText").value = data.raw_text;
+      showStatus(`Loaded ${data.work} sample. Click Preview Chunks or Build Dataset & Index.`, "ok");
+    }
+
+    async function uploadFile() {
+      const input = $("fileUpload");
+      if (!input.files || input.files.length === 0) {
+        return showStatus("Select a .txt or .md file first.", "err");
+      }
+      const formData = new FormData();
+      formData.append("file", input.files[0]);
+      showStatus("Uploading and reading UTF-8 file...");
+      const res = await fetch("/api/upload-text", {
+        method: "POST",
+        body: formData,
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        return showStatus(err.detail || "Upload failed.", "err");
+      }
+      const data = await res.json();
+      $("work").value = data.work;
+      $("source").value = data.source;
+      $("licence").value = data.licence;
+      $("rawText").value = data.raw_text;
+      showStatus(`Uploaded ${data.filename} (${data.size_bytes} bytes). Review metadata and click Preview Chunks or Build Dataset & Index.`, "ok");
+    }
+
+    async function previewChunks() {
+      const raw_text = $("rawText").value.trim();
+      if (!raw_text) return showStatus("Please load a sample, upload a file, or paste Tamil text first.", "err");
+      const res = await fetch("/api/preview-chunks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          raw_text,
+          work: $("work").value.trim() || "Aathichoodi",
+          source: $("source").value.trim() || "user-input",
+          licence: $("licence").value.trim() || "Public Domain",
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        return showStatus(err.detail || "Preview failed.", "err");
+      }
+      const records = await res.json();
+      renderChunks(records);
+      showStatus(`Previewed ${records.length} normalized verses.`, "ok");
+    }
+
+    async function buildDataset() {
+      const raw_text = $("rawText").value.trim();
+      if (!raw_text) return showStatus("Please load a sample, upload a file, or paste Tamil text first.", "err");
+      showStatus("Normalizing, chunking, generating hard-negative triples, indexing, and running benchmarks...");
+      const res = await fetch("/api/build-dataset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          raw_text,
+          work: $("work").value.trim() || "Aathichoodi",
+          source: $("source").value.trim() || "user-input",
+          licence: $("licence").value.trim() || "Public Domain",
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        return showStatus(err.detail || "Build failed.", "err");
+      }
+      const stats = await res.json();
+      showStatus(
+        `Built ${stats.num_verses} verses & ${stats.num_triples} triples (${stats.manual_queries_matched} manual benchmark queries matched).`,
+        "ok"
+      );
+
+      $("statsStrip").innerHTML = `
+        <div class="stat-box"><div class="num">${stats.num_verses}</div><div class="lbl">Verses</div></div>
+        <div class="stat-box"><div class="num">${stats.num_sections}</div><div class="lbl">Sections</div></div>
+        <div class="stat-box"><div class="num">${stats.num_triples}</div><div class="lbl">Training Triples</div></div>
+        <div class="stat-box"><div class="num">${stats.manual_queries_matched}</div><div class="lbl">Manual Eval Queries</div></div>
+      `;
+
+      const evalRes = await fetch("/api/evaluate");
+      const evalData = await evalRes.json();
+      renderMetricsRows("evalTableBody", evalData.modes);
+
+      const manualRes = await fetch("/api/evaluate/manual");
+      const manualData = await manualRes.json();
+      if (manualData.matched_queries > 0) {
+        $("manualEvalBlock").classList.remove("hidden");
+        renderMetricsRows("manualEvalTableBody", manualData.modes);
+        const ob = $("manualOutcomesBody");
+        ob.innerHTML = "";
+        for (const o of manualData.outcomes) {
+          ob.innerHTML += `
+            <tr>
+              <td><span class="tag">${o.style}</span></td>
+              <td>${o.query}</td>
+              <td>Verse #${o.expected_verse}</td>
+              <td>${rankBadge(o.bm25_rank)}</td>
+              <td>${rankBadge(o.vector_rank)}</td>
+              <td>${rankBadge(o.hybrid_rank)}</td>
+            </tr>
+          `;
+        }
+      } else {
+        $("manualEvalBlock").classList.add("hidden");
+      }
+
+      $("searchSection").classList.remove("hidden");
+      $("evalSection").classList.remove("hidden");
+      await previewChunks();
+    }
+
+    async function runSearch() {
+      const query = $("queryInput").value.trim();
+      if (!query) return;
+      const res = await fetch("/api/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query,
+          mode: $("searchMode").value,
+          top_k: 5,
+        }),
+      });
+      const results = await res.json();
+      const box = $("searchResults");
+      box.innerHTML = "";
+      if (!Array.isArray(results) || results.length === 0) {
+        box.innerHTML = `<div class="status">No matching verses found.</div>`;
+        return;
+      }
+      for (const item of results) {
+        const r = item.record;
+        const div = document.createElement("div");
+        div.className = "chunk-item";
+        div.innerHTML = `
+          <div class="meta">
+            <span class="tag">#${item.rank}</span>
+            <span class="tag">${r.section}</span>
+            <span class="tag">Verse ${r.verse}</span>
+            <span>Score: <strong>${item.score}</strong></span>
+            <span>BM25: ${item.bm25_score} (r${item.bm25_rank})</span>
+            <span>Vec: ${item.vector_score} (r${item.vector_rank})</span>
+          </div>
+          <div class="verse-text">${r.text}</div>
+          ${r.commentary ? `<div class="comm-text">பொருள்: ${r.commentary}</div>` : ""}
+        `;
+        box.appendChild(div);
+      }
+    }
+
+    $("btnSample").addEventListener("click", loadSelectedSample);
+    $("btnUpload").addEventListener("click", uploadFile);
+    $("btnPreview").addEventListener("click", previewChunks);
+    $("btnBuild").addEventListener("click", buildDataset);
+    $("btnSearch").addEventListener("click", runSearch);
+    $("queryInput").addEventListener("keydown", (e) => { if (e.key === "Enter") runSearch(); });
+  </script>
+</body>
+</html>
