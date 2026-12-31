@@ -1,0 +1,4 @@
+# Optional ML dependencies for dense multilingual embeddings and fine-tuning (issue #9)
+sentence-transformers>=3.0.0
+torch>=2.2.0
+numpy>=1.26.0
